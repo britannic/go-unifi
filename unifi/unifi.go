@@ -3,6 +3,7 @@ package unifi
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -316,4 +317,31 @@ func (m *meta) error() error {
 	}
 
 	return nil
+}
+
+// csrfFromJWTCookie extracts the csrfToken claim from a UniFi OS auth cookie
+// (TOKEN or UOS_TOKEN), whose value is a JWT. Some UniFi OS builds return the
+// CSRF token only in this cookie, not the X-Csrf-Token response header. No
+// signature verification — this is our own cookie and we read one claim.
+func csrfFromJWTCookie(cookies []*http.Cookie) string {
+	for _, ck := range cookies {
+		if ck.Name != "TOKEN" && ck.Name != "UOS_TOKEN" {
+			continue
+		}
+		parts := strings.Split(ck.Value, ".")
+		if len(parts) < 2 {
+			continue
+		}
+		payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+		if err != nil {
+			continue
+		}
+		var claims struct {
+			CSRFToken string `json:"csrfToken"`
+		}
+		if json.Unmarshal(payload, &claims) == nil && claims.CSRFToken != "" {
+			return claims.CSRFToken
+		}
+	}
+	return ""
 }
