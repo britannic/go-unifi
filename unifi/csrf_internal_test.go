@@ -11,6 +11,8 @@ func jwt(claimJSON string) string {
 }
 
 func TestCSRFFromJWTCookie(t *testing.T) {
+	t.Parallel()
+
 	cases := []struct {
 		name    string
 		cookies []*http.Cookie
@@ -26,6 +28,8 @@ func TestCSRFFromJWTCookie(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+
 			if got := csrfFromJWTCookie(c.cookies); got != c.want {
 				t.Errorf("csrfFromJWTCookie = %q, want %q", got, c.want)
 			}

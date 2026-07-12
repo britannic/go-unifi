@@ -7,6 +7,8 @@ import (
 )
 
 func TestLoginCapturesCSRFFromJWTCookie(t *testing.T) {
+	t.Parallel()
+
 	c, _ := newMockClient(t, mockOpts{
 		loginCookie: &http.Cookie{Name: "UOS_TOKEN", Value: jwtWith("abc")},
 		// no loginCSRFHeader => forces the JWT-cookie fallback
@@ -20,6 +22,8 @@ func TestLoginCapturesCSRFFromJWTCookie(t *testing.T) {
 }
 
 func TestLoginCSRFHeaderBeatsJWTCookie(t *testing.T) {
+	t.Parallel()
+
 	c, lastCSRF := newMockClient(t, mockOpts{
 		loginCSRFHeader: "hdr-token",
 		loginCookie:     &http.Cookie{Name: "UOS_TOKEN", Value: jwtWith("cookie-token")},
