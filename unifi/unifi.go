@@ -265,7 +265,9 @@ func (c *Client) do(ctx context.Context, method, relativeURL string, reqBody int
 	}
 
 	if csrf := resp.Header.Get("X-Csrf-Token"); csrf != "" {
-		c.csrf = resp.Header.Get("X-Csrf-Token")
+		c.csrf = csrf
+	} else if tok := csrfFromJWTCookie(resp.Cookies()); tok != "" {
+		c.csrf = tok
 	}
 
 	if resp.StatusCode != http.StatusOK {
