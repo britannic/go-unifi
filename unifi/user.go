@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 )
 
 // GetUserByMAC returns slightly different information than GetUser, as they
@@ -71,26 +72,29 @@ func (c *Client) CreateUser(ctx context.Context, site string, d *User) (*User, e
 	return &user, nil
 }
 
-func (c *Client) stamgr(ctx context.Context, site, cmd string, data map[string]interface{}) ([]User, error) {
+// stamgrMeta issues a station-manager command and returns the response rc
+// alongside the user data, so callers can distinguish a genuine miss from a
+// success that echoed no user object.
+func (c *Client) stamgrMeta(ctx context.Context, site, cmd string, data map[string]interface{}) (string, []User, error) {
 	reqBody := map[string]interface{}{}
-
 	for k, v := range data {
 		reqBody[k] = v
 	}
-
 	reqBody["cmd"] = cmd
 
 	var respBody struct {
 		Meta meta   `json:"meta"`
 		Data []User `json:"data"`
 	}
-
-	err := c.do(ctx, "POST", fmt.Sprintf("s/%s/cmd/stamgr", site), reqBody, &respBody)
-	if err != nil {
-		return nil, err
+	if err := c.do(ctx, "POST", fmt.Sprintf("s/%s/cmd/stamgr", site), reqBody, &respBody); err != nil {
+		return "", nil, err
 	}
+	return respBody.Meta.RC, respBody.Data, nil
+}
 
-	return respBody.Data, nil
+func (c *Client) stamgr(ctx context.Context, site, cmd string, data map[string]interface{}) ([]User, error) {
+	_, users, err := c.stamgrMeta(ctx, site, cmd, data)
+	return users, err
 }
 
 func (c *Client) BlockUserByMAC(ctx context.Context, site, mac string) error {
@@ -119,22 +123,30 @@ func (c *Client) UnblockUserByMAC(ctx context.Context, site, mac string) error {
 	return nil
 }
 
-// AuthUserByMAC authenticates a guest WiFi session by MAC
+// AuthUserByMAC authenticates a guest WiFi session by MAC.
+// minutes must be a decimal integer string (e.g. "480"); it is sent to the
+// controller as a JSON number so that the session expiry is honoured. If
+// minutes is empty or cannot be parsed the field is omitted and the
+// controller applies its own default (typically unlimited).
 func (c *Client) AuthUserByMAC(ctx context.Context, site, minutes, ap, mac string) error {
-	users, err := c.stamgr(ctx, site, "authorize-guest", map[string]interface{}{
-		"ap_mac":  ap,
-		"cmd":     "authorize-guest",
-		"mac":     mac,
-		"minutes": minutes,
-	})
-
+	params := map[string]interface{}{
+		"ap_mac": ap,
+		"cmd":    "authorize-guest",
+		"mac":    mac,
+	}
+	if m, err := strconv.Atoi(minutes); err == nil && m > 0 {
+		params["minutes"] = m
+	}
+	rc, users, err := c.stamgrMeta(ctx, site, "authorize-guest", params)
 	if err != nil {
 		return err
 	}
-	if len(users) != 1 {
-		return &NotFoundError{}
+	// Some UniFi OS builds answer authorize-guest with rc:"ok" and an empty
+	// data array (no user object echoed) even though the client is authorized.
+	if rc == "ok" && len(users) <= 1 {
+		return nil
 	}
-	return nil
+	return &NotFoundError{}
 }
 
 func (c *Client) DeleteUserByMAC(ctx context.Context, site, mac string) error {

@@ -3,6 +3,7 @@ package unifi
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -29,14 +30,14 @@ const (
 	statusPathNew = "/proxy/network/status"
 )
 
-// NotFoundError for API method not found
+// NotFoundError for API method not found.
 type NotFoundError struct{}
 
 func (err *NotFoundError) Error() string {
 	return "not found"
 }
 
-// APIError holds error messages from the UniFi API response
+// APIError holds error messages from the UniFi API response.
 type APIError struct {
 	RC      string
 	Message string
@@ -56,7 +57,7 @@ func (err *APIError) Is(target error) bool {
 	return false
 }
 
-// Client struct for configuring client API requests
+// Client struct for configuring client API requests.
 type Client struct {
 	// single thread client calls for CSRF, etc.
 	sync.Mutex
@@ -82,7 +83,7 @@ func (c *Client) Version() string {
 	return c.version
 }
 
-// SetBaseURL sets the UniFi controller's hostname/IP address
+// SetBaseURL sets the UniFi controller's hostname/IP address.
 func (c *Client) SetBaseURL(base string) error {
 	var err error
 	c.baseURL, err = url.Parse(base)
@@ -98,7 +99,7 @@ func (c *Client) SetBaseURL(base string) error {
 	return nil
 }
 
-// SetHTTPClient assigns the http.Client struct address
+// SetHTTPClient assigns the http.Client struct address.
 func (c *Client) SetHTTPClient(hc *http.Client) error {
 	c.c = hc
 	return nil
@@ -205,7 +206,7 @@ func (c *Client) Login(ctx context.Context, user, pass string) error {
 	return nil
 }
 
-// Logout of the UniFi controller API
+// Logout of the UniFi controller API.
 func (c *Client) Logout(ctx context.Context) error {
 	if c.c == nil {
 		c.c = &http.Client{}
@@ -264,7 +265,9 @@ func (c *Client) do(ctx context.Context, method, relativeURL string, reqBody int
 	}
 
 	if csrf := resp.Header.Get("X-Csrf-Token"); csrf != "" {
-		c.csrf = resp.Header.Get("X-Csrf-Token")
+		c.csrf = csrf
+	} else if tok := csrfFromJWTCookie(resp.Cookies()); tok != "" {
+		c.csrf = tok
 	}
 
 	if resp.StatusCode != http.StatusOK {
@@ -316,4 +319,31 @@ func (m *meta) error() error {
 	}
 
 	return nil
+}
+
+// csrfFromJWTCookie extracts the csrfToken claim from a UniFi OS auth cookie
+// (TOKEN or UOS_TOKEN), whose value is a JWT. Some UniFi OS builds return the
+// CSRF token only in this cookie, not the X-Csrf-Token response header. No
+// signature verification — this is our own cookie and we read one claim.
+func csrfFromJWTCookie(cookies []*http.Cookie) string {
+	for _, ck := range cookies {
+		if ck.Name != "TOKEN" && ck.Name != "UOS_TOKEN" {
+			continue
+		}
+		parts := strings.Split(ck.Value, ".")
+		if len(parts) < 2 {
+			continue
+		}
+		payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+		if err != nil {
+			continue
+		}
+		var claims struct {
+			CSRFToken string `json:"csrfToken"`
+		}
+		if json.Unmarshal(payload, &claims) == nil && claims.CSRFToken != "" {
+			return claims.CSRFToken
+		}
+	}
+	return ""
 }
