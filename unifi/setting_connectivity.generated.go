@@ -29,6 +29,7 @@ type SettingConnectivity struct {
 
 	EnableIsolatedWLAN bool   `json:"enable_isolated_wlan"`
 	Enabled            bool   `json:"enabled"`
+	MloMeshEnabled     bool   `json:"mlo_mesh_enabled"`
 	UplinkHost         string `json:"uplink_host,omitempty"`
 	UplinkType         string `json:"uplink_type,omitempty"`
 	XMeshEssid         string `json:"x_mesh_essid,omitempty"`

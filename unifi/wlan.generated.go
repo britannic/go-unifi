@@ -25,6 +25,7 @@ type WLAN struct {
 	NoDelete bool   `json:"attr_no_delete,omitempty"`
 	NoEdit   bool   `json:"attr_no_edit,omitempty"`
 
+	AdvertiseDeviceNameInBeacon bool                       `json:"advertise_device_name_in_beacon"`
 	ApGroupIDs                  []string                   `json:"ap_group_ids,omitempty"`
 	ApGroupMode                 string                     `json:"ap_group_mode,omitempty"` // all|groups|devices
 	AuthCache                   bool                       `json:"auth_cache"`
@@ -33,6 +34,8 @@ type WLAN struct {
 	BroadcastFilterList         []string                   `json:"bc_filter_list,omitempty"` // ^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$
 	BssTransition               bool                       `json:"bss_transition"`
 	CountryBeacon               bool                       `json:"country_beacon"`
+	DNSAssistanceMode           string                     `json:"dns_assistance_mode,omitempty"`    // off|auto|manual
+	DNSAssistanceServers        []string                   `json:"dns_assistance_servers,omitempty"` // ^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$
 	DPIEnabled                  bool                       `json:"dpi_enabled"`
 	DPIgroupID                  string                     `json:"dpigroup_id"`         // [\d\w]+|^$
 	DTIM6E                      int                        `json:"dtim_6e,omitempty"`   // ^([1-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
@@ -48,12 +51,16 @@ type WLAN struct {
 	Hotspot2                    WLANHotspot2               `json:"hotspot2,omitempty"`
 	Hotspot2ConfEnabled         bool                       `json:"hotspot2conf_enabled"`
 	IappEnabled                 bool                       `json:"iapp_enabled"`
+	IotChannelLock              bool                       `json:"iot_channel_lock"`
+	IotDTIMLock                 bool                       `json:"iot_dtim_lock"`
 	IsGuest                     bool                       `json:"is_guest"`
 	L2Isolation                 bool                       `json:"l2_isolation"`
 	LogLevel                    string                     `json:"log_level,omitempty"`
 	MACFilterEnabled            bool                       `json:"mac_filter_enabled"`
 	MACFilterList               []string                   `json:"mac_filter_list,omitempty"`   // ^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$
 	MACFilterPolicy             string                     `json:"mac_filter_policy,omitempty"` // allow|deny
+	MdnsProxyCustom             []WLANMdnsProxyCustom      `json:"mdns_proxy_custom,omitempty"`
+	MdnsProxyMode               string                     `json:"mdns_proxy_mode,omitempty"` // off|auto|custom
 	MinrateNaAdvertisingRates   bool                       `json:"minrate_na_advertising_rates"`
 	MinrateNaDataRateKbps       int                        `json:"minrate_na_data_rate_kbps,omitempty"`
 	MinrateNaEnabled            bool                       `json:"minrate_na_enabled"`
@@ -85,6 +92,10 @@ type WLAN struct {
 	RADIUSMACaclFormat          string                     `json:"radius_macacl_format,omitempty"` // none_lower|hyphen_lower|colon_lower|none_upper|hyphen_upper|colon_upper
 	RADIUSProfileID             string                     `json:"radiusprofile_id"`
 	RoamClusterID               int                        `json:"roam_cluster_id,omitempty"` // [0-9]|[1-2][0-9]|[3][0-1]|^$
+	RoamingAssistant6EEnabled   bool                       `json:"roaming_assistant_6e_enabled"`
+	RoamingAssistant6ERssi      int                        `json:"roaming_assistant_6e_rssi,omitempty"` // ^-([7-8][0-9]|90)$
+	RoamingAssistantNaEnabled   bool                       `json:"roaming_assistant_na_enabled"`
+	RoamingAssistantNaRssi      int                        `json:"roaming_assistant_na_rssi,omitempty"` // ^-([6-7][0-9]|80)$
 	RrmEnabled                  bool                       `json:"rrm_enabled"`
 	SaeAntiClogging             int                        `json:"sae_anti_clogging,omitempty"`
 	SaeGroups                   []int                      `json:"sae_groups,omitempty"`
@@ -122,18 +133,20 @@ type WLAN struct {
 func (dst *WLAN) UnmarshalJSON(b []byte) error {
 	type Alias WLAN
 	aux := &struct {
-		DTIM6E                emptyStringInt   `json:"dtim_6e"`
-		DTIMNa                emptyStringInt   `json:"dtim_na"`
-		DTIMNg                emptyStringInt   `json:"dtim_ng"`
-		GroupRekey            emptyStringInt   `json:"group_rekey"`
-		MinrateNaDataRateKbps emptyStringInt   `json:"minrate_na_data_rate_kbps"`
-		MinrateNgDataRateKbps emptyStringInt   `json:"minrate_ng_data_rate_kbps"`
-		RoamClusterID         emptyStringInt   `json:"roam_cluster_id"`
-		SaeAntiClogging       emptyStringInt   `json:"sae_anti_clogging"`
-		SaeGroups             []emptyStringInt `json:"sae_groups"`
-		SaeSync               emptyStringInt   `json:"sae_sync"`
-		VLAN                  emptyStringInt   `json:"vlan"`
-		WEPIDX                emptyStringInt   `json:"wep_idx"`
+		DTIM6E                 emptyStringInt   `json:"dtim_6e"`
+		DTIMNa                 emptyStringInt   `json:"dtim_na"`
+		DTIMNg                 emptyStringInt   `json:"dtim_ng"`
+		GroupRekey             emptyStringInt   `json:"group_rekey"`
+		MinrateNaDataRateKbps  emptyStringInt   `json:"minrate_na_data_rate_kbps"`
+		MinrateNgDataRateKbps  emptyStringInt   `json:"minrate_ng_data_rate_kbps"`
+		RoamClusterID          emptyStringInt   `json:"roam_cluster_id"`
+		RoamingAssistant6ERssi emptyStringInt   `json:"roaming_assistant_6e_rssi"`
+		RoamingAssistantNaRssi emptyStringInt   `json:"roaming_assistant_na_rssi"`
+		SaeAntiClogging        emptyStringInt   `json:"sae_anti_clogging"`
+		SaeGroups              []emptyStringInt `json:"sae_groups"`
+		SaeSync                emptyStringInt   `json:"sae_sync"`
+		VLAN                   emptyStringInt   `json:"vlan"`
+		WEPIDX                 emptyStringInt   `json:"wep_idx"`
 
 		*Alias
 	}{
@@ -151,6 +164,8 @@ func (dst *WLAN) UnmarshalJSON(b []byte) error {
 	dst.MinrateNaDataRateKbps = int(aux.MinrateNaDataRateKbps)
 	dst.MinrateNgDataRateKbps = int(aux.MinrateNgDataRateKbps)
 	dst.RoamClusterID = int(aux.RoamClusterID)
+	dst.RoamingAssistant6ERssi = int(aux.RoamingAssistant6ERssi)
+	dst.RoamingAssistantNaRssi = int(aux.RoamingAssistantNaRssi)
 	dst.SaeAntiClogging = int(aux.SaeAntiClogging)
 	dst.SaeGroups = make([]int, len(aux.SaeGroups))
 	for i, v := range aux.SaeGroups {
@@ -214,6 +229,27 @@ func (dst *WLANCellularNetworkList) UnmarshalJSON(b []byte) error {
 	dst.CountryCode = int(aux.CountryCode)
 	dst.Mcc = int(aux.Mcc)
 	dst.Mnc = int(aux.Mnc)
+
+	return nil
+}
+
+type WLANCustomServices struct {
+	Address string `json:"address,omitempty"` // ^_[a-zA-Z0-9._-]+\._(tcp|udp)(\.local)?$
+	Name    string `json:"name,omitempty"`
+}
+
+func (dst *WLANCustomServices) UnmarshalJSON(b []byte) error {
+	type Alias WLANCustomServices
+	aux := &struct {
+		*Alias
+	}{
+		Alias: (*Alias)(dst),
+	}
+
+	err := json.Unmarshal(b, &aux)
+	if err != nil {
+		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
 
 	return nil
 }
@@ -305,6 +341,33 @@ func (dst *WLANHotspot2) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+type WLANMdnsProxyCustom struct {
+	ApGroupIDs         []string                 `json:"ap_group_ids,omitempty"`
+	ApMACs             []string                 `json:"ap_macs,omitempty"`       // ^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$
+	ApScopeMode        string                   `json:"ap_scope_mode,omitempty"` // all|specific|group
+	CustomServices     []WLANCustomServices     `json:"custom_services,omitempty"`
+	IsolationEnabled   bool                     `json:"isolation_enabled"`
+	NetworkIDs         []string                 `json:"networkconf_ids,omitempty"`
+	PredefinedServices []WLANPredefinedServices `json:"predefined_services,omitempty"`
+	ServicesMode       string                   `json:"services_mode,omitempty"` // all|specific|none
+}
+
+func (dst *WLANMdnsProxyCustom) UnmarshalJSON(b []byte) error {
+	type Alias WLANMdnsProxyCustom
+	aux := &struct {
+		*Alias
+	}{
+		Alias: (*Alias)(dst),
+	}
+
+	err := json.Unmarshal(b, &aux)
+	if err != nil {
+		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+
+	return nil
+}
+
 type WLANNaiRealmList struct {
 	AuthIDs   []int  `json:"auth_ids,omitempty"`   // 0|1|2|3|4|5
 	AuthVals  []int  `json:"auth_vals,omitempty"`  // 0|1|2|3|4|5|6|7|8|9|10
@@ -341,6 +404,26 @@ func (dst *WLANNaiRealmList) UnmarshalJSON(b []byte) error {
 	}
 	dst.EapMethod = int(aux.EapMethod)
 	dst.Encoding = int(aux.Encoding)
+
+	return nil
+}
+
+type WLANPredefinedServices struct {
+	Code string `json:"code,omitempty"` // amazon_devices|android_tv_remote|apple_airDrop|apple_airPlay|apple_file_sharing|apple_iChat|apple_iTunes|aqara|bose|dns_service_discovery|ftp_servers|google_chromecast|homeKit|matter_network|philips_hue|printers|roku|scanners|sonos|spotify_connect|ssh_servers|time_capsule|web_servers|windows_file_sharing_samba
+}
+
+func (dst *WLANPredefinedServices) UnmarshalJSON(b []byte) error {
+	type Alias WLANPredefinedServices
+	aux := &struct {
+		*Alias
+	}{
+		Alias: (*Alias)(dst),
+	}
+
+	err := json.Unmarshal(b, &aux)
+	if err != nil {
+		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
 
 	return nil
 }
