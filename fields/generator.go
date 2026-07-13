@@ -349,16 +349,20 @@ func generateCode(fieldsDir string, outDir string) error {
 	if err != nil {
 		return fmt.Errorf("unable to read fields directory %s: %w", fieldsDir, err)
 	}
+
+	fieldJSONCount := 0
+	generated := 0
 	for _, fieldsFile := range fieldsFiles {
 		name := fieldsFile.Name()
 		ext := filepath.Ext(name)
 
-		switch name {
-		case "AuthenticationRequest.json", "Setting.json", "Wall.json":
+		if ext != ".json" {
 			continue
 		}
+		fieldJSONCount++
 
-		if filepath.Ext(name) != ".json" {
+		switch name {
+		case "AuthenticationRequest.json", "Setting.json", "Wall.json":
 			continue
 		}
 
@@ -504,11 +508,19 @@ func generateCode(fieldsDir string, outDir string) error {
 
 		goFilePath := filepath.Join(outDir, goFile)
 		_ = os.Remove(goFilePath)
-		if err := os.WriteFile(goFile, ([]byte)(code), 0o644); err != nil {
+		if err := os.WriteFile(goFilePath, ([]byte)(code), 0o644); err != nil {
 			log.Errorf("failed to write file %s: %s", goFile, err)
 			continue
 		}
+		generated++
 		log.Debugf("Generated %s with resource %s\n\n", goFile, structName)
+	}
+
+	if generated == 0 {
+		if fieldJSONCount == 0 {
+			return fmt.Errorf("no field JSON files found in %s", fieldsDir)
+		}
+		return fmt.Errorf("unable to generate Go code from any of the %d field JSON files in %s", fieldJSONCount, fieldsDir)
 	}
 	return nil
 }
