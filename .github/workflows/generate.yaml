@@ -10,10 +10,15 @@ jobs:
     steps:
       - uses: 'actions/checkout@v4'
       - uses: 'actions/setup-go@v5'
+        with:
+          go-version-file: 'go.mod'
 
       # TODO: Automatically merge the PR if tests pass.
       - run: 'go generate unifi/fields.go'
+      # NOTE: with the default GITHUB_TOKEN, PRs created here do not trigger
+      # the CI workflow; set a fine-grained PAT as CREATE_PR_TOKEN to fix that.
       - uses: 'peter-evans/create-pull-request@v7'
         with:
+          token: '${{ secrets.CREATE_PR_TOKEN || secrets.GITHUB_TOKEN }}'
           delete-branch: true
           title: 'Update to latest controller version'
