@@ -2,11 +2,57 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestGenerateCodeErrorsWhenNoFieldJSON(t *testing.T) {
+	t.Parallel()
+
+	// a fields dir with no JSON at all (e.g. only a leftover jar) must fail
+	// loudly instead of generating nothing
+	fieldsDir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(fieldsDir, "ace.jar"), []byte("not json"), 0o644))
+
+	err := generateCode(fieldsDir, t.TempDir())
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "field JSON")
+}
+
+func TestGenerateCodeErrorsWhenOnlySkippedJSON(t *testing.T) {
+	t.Parallel()
+
+	// Setting.json is present but always skipped (its per-section splits are
+	// what get generated); the error must not claim no JSON was found
+	fieldsDir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(fieldsDir, "Setting.json"), []byte(testSettingJSON), 0o644))
+
+	err := generateCode(fieldsDir, t.TempDir())
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "unable to generate Go code")
+}
+
+//nolint:paralleltest // changes the process working directory
+func TestGenerateCodeWritesToOutputDir(t *testing.T) {
+	fieldsDir := t.TempDir()
+	outDir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(fieldsDir, "User.json"), []byte(testUserJSON), 0o644))
+
+	// generateCode must honor outDir regardless of the working directory
+	origWD, err := os.Getwd()
+	require.NoError(t, err)
+	require.NoError(t, os.Chdir(t.TempDir()))
+	t.Cleanup(func() { _ = os.Chdir(origWD) })
+
+	require.NoError(t, generateCode(fieldsDir, outDir))
+
+	_, err = os.Stat(filepath.Join(outDir, "user.generated.go"))
+	require.NoError(t, err, "expected user.generated.go in the output directory")
+}
 
 func TestFieldInfoFromValidation(t *testing.T) {
 	t.Parallel()
