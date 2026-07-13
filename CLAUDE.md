@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Overview
 
-Go SDK for the UniFi Network Controller API. Originally a fork of `paultyng/go-unifi` (archived upstream 2026-04-28); now independently maintained as module `github.com/britannic/go-unifi`. This repo is still marked as a GitHub fork, so `gh` CLI commands default to the archived parent — always pass `--repo britannic/go-unifi`.
+Go SDK for the UniFi Network Controller API. Originally a fork of `paultyng/go-unifi` (archived upstream 2026-04-28); now independently maintained as module `github.com/britannic/go-unifi`, detached from the fork network. The default branch is `main`.
 
 ## Commands
 
