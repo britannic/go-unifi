@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/paultyng/go-unifi/unifi"
+	"github.com/britannic/go-unifi/unifi"
 )
 
 func loginOK(t *testing.T, c interface {

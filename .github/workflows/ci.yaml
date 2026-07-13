@@ -3,7 +3,7 @@ on:
   pull_request: {}
   push:
     branches:
-      - 'main'
+      - 'master'
     tags:
       - 'v*'
 
@@ -13,6 +13,8 @@ jobs:
     steps:
       - uses: 'actions/checkout@v4'
       - uses: 'actions/setup-go@v5'
+        with:
+          go-version-file: 'go.mod'
       - run: 'go build ./...'
 
   generate:
@@ -21,6 +23,8 @@ jobs:
     steps:
       - uses: 'actions/checkout@v4'
       - uses: 'actions/setup-go@v5'
+        with:
+          go-version-file: 'go.mod'
 
       - run: 'go generate unifi/device.go'
       - run: 'git diff --compact-summary --exit-code'
@@ -32,6 +36,8 @@ jobs:
         with:
           fetch-depth: 0
       - uses: 'actions/setup-go@v5'
+        with:
+          go-version-file: 'go.mod'
       - uses: 'golangci/golangci-lint-action@v6'
         with:
           only-new-issues: true
@@ -42,6 +48,8 @@ jobs:
     steps:
       - uses: 'actions/checkout@v4'
       - uses: 'actions/setup-go@v5'
+        with:
+          go-version-file: 'go.mod'
       - run: 'go test ./...'
 
   yamllint:

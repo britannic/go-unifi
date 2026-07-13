@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/paultyng/go-unifi/unifi"
+	"github.com/britannic/go-unifi/unifi"
 )
 
 // jwtWith builds a fake JWT ("hdr.<payload>.sig") whose payload encodes csrfToken.
