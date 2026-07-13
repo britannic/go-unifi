@@ -28,7 +28,7 @@ type SettingGuestAccess struct {
 	Key string `json:"key"`
 
 	AllowedSubnet                          string   `json:"allowed_subnet_,omitempty"`
-	Auth                                   string   `json:"auth,omitempty"` // none|hotspot|facebook_wifi|custom
+	Auth                                   string   `json:"auth,omitempty"` // none|hotspot|custom
 	AuthUrl                                string   `json:"auth_url,omitempty"`
 	AuthorizeUseSandbox                    bool     `json:"authorize_use_sandbox"`
 	CustomIP                               string   `json:"custom_ip"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
@@ -39,9 +39,6 @@ type SettingGuestAccess struct {
 	FacebookAppID                          string   `json:"facebook_app_id"`
 	FacebookEnabled                        bool     `json:"facebook_enabled"`
 	FacebookScopeEmail                     bool     `json:"facebook_scope_email"`
-	FacebookWifiBlockHttps                 bool     `json:"facebook_wifi_block_https"`
-	FacebookWifiGwID                       string   `json:"facebook_wifi_gw_id"`
-	FacebookWifiGwName                     string   `json:"facebook_wifi_gw_name,omitempty"`
 	Gateway                                string   `json:"gateway,omitempty"` // paypal|stripe|authorize|quickpay|merchantwarrior|ippay
 	GoogleClientID                         string   `json:"google_client_id"`
 	GoogleDomain                           string   `json:"google_domain,omitempty"`
@@ -99,7 +96,6 @@ type SettingGuestAccess struct {
 	RestrictedDNSEnabled                   bool     `json:"restricted_dns_enabled"`
 	RestrictedDNSServers                   []string `json:"restricted_dns_servers,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
 	RestrictedSubnet                       string   `json:"restricted_subnet_,omitempty"`
-	TemplateEngine                         string   `json:"template_engine,omitempty"` // jsp|angular
 	VoucherCustomized                      bool     `json:"voucher_customized"`
 	VoucherEnabled                         bool     `json:"voucher_enabled"`
 	WechatAppID                            string   `json:"wechat_app_id"`
@@ -108,7 +104,6 @@ type SettingGuestAccess struct {
 	XAuthorizeLoginid                      string   `json:"x_authorize_loginid,omitempty"`
 	XAuthorizeTransactionkey               string   `json:"x_authorize_transactionkey,omitempty"`
 	XFacebookAppSecret                     string   `json:"x_facebook_app_secret,omitempty"`
-	XFacebookWifiGwSecret                  string   `json:"x_facebook_wifi_gw_secret,omitempty"`
 	XGoogleClientSecret                    string   `json:"x_google_client_secret,omitempty"`
 	XIPpayTerminalid                       string   `json:"x_ippay_terminalid,omitempty"`
 	XMerchantwarriorApikey                 string   `json:"x_merchantwarrior_apikey,omitempty"`
