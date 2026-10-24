@@ -65,7 +65,7 @@ type SettingUsg struct {
 	TCPSynSentTimeout        int                       `json:"tcp_syn_sent_timeout,omitempty"`
 	TCPTimeWaitTimeout       int                       `json:"tcp_time_wait_timeout,omitempty"`
 	TFTPModule               bool                      `json:"tftp_module"`
-	TimeoutSettingPreference string                    `json:"timeout_setting_preference,omitempty"` // auto|manual
+	TimeoutSettingPreference string                    `json:"timeout_setting_preference,omitempty"` // auto|reduced|manual
 	UDPOtherTimeout          int                       `json:"udp_other_timeout,omitempty"`
 	UDPStreamTimeout         int                       `json:"udp_stream_timeout,omitempty"`
 	UnbindWANMonitors        bool                      `json:"unbind_wan_monitors"`
