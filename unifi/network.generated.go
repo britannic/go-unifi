@@ -72,7 +72,7 @@ type Network struct {
 	DHCPRelayServers                              []string                        `json:"dhcp_relay_servers,omitempty"` // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$
 	DHCPguardEnabled                              bool                            `json:"dhcpguard_enabled"`
 	DPIEnabled                                    bool                            `json:"dpi_enabled"`
-	DPIgroupID                                    string                          `json:"dpigroup_id"` // [\d\w]+|^$
+	DPIgroupID                                    string                          `json:"dpigroup_id"` // [\d\w-]+|^$
 	DomainName                                    string                          `json:"domain_name"` // (?=^.{3,253}$)(^((?!-)[a-zA-Z0-9-]{1,63}(?<!-)\.)+[a-zA-Z]{2,63}$)|^$|[a-zA-Z0-9-]{1,63}
 	Enabled                                       bool                            `json:"enabled"`
 	ExposedToSiteVPN                              bool                            `json:"exposed_to_site_vpn"`
@@ -137,11 +137,15 @@ type Network struct {
 	InterfaceMtuEnabled                           bool                            `json:"interface_mtu_enabled"`
 	InternetAccessEnabled                         bool                            `json:"internet_access_enabled"`
 	IsNAT                                         bool                            `json:"is_nat"`
+	IsWifiTethering                               bool                            `json:"is_wifi_tethering"`
 	L2TpAllowWeakCiphers                          bool                            `json:"l2tp_allow_weak_ciphers"`
-	L2TpInterface                                 string                          `json:"l2tp_interface,omitempty"`    // wan[2-9]?
-	L2TpLocalWANIP                                string                          `json:"l2tp_local_wan_ip,omitempty"` // ^any$|^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
-	L3InterfaceType                               string                          `json:"l3_interface_type,omitempty"` // vlan|port|lag
-	LocalPort                                     int                             `json:"local_port,omitempty"`        // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
+	L2TpInterface                                 string                          `json:"l2tp_interface,omitempty"`            // wan[2-9]?
+	L2TpLocalWANIP                                string                          `json:"l2tp_local_wan_ip,omitempty"`         // ^any$|^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$
+	L3InterfaceType                               string                          `json:"l3_interface_type,omitempty"`         // vlan|port|lag
+	LocalPort                                     int                             `json:"local_port,omitempty"`                // ^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$
+	LocalVPNNetworkIDs                            []string                        `json:"local_vpn_networkconf_ids,omitempty"` // [\d\w-]+|^$
+	LocalVPNSubnets                               []string                        `json:"local_vpn_subnets,omitempty"`         // ^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([1-9]|[1-2][0-9]|3[0-2])$|^$
+	LocalVPNSubnetsMode                           string                          `json:"local_vpn_subnets_mode,omitempty"`    // all|selected_networks|custom
 	LteLanEnabled                                 bool                            `json:"lte_lan_enabled"`
 	MACOverride                                   string                          `json:"mac_override"` // (^$|^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$)
 	MACOverrideEnabled                            bool                            `json:"mac_override_enabled"`
@@ -153,6 +157,7 @@ type Network struct {
 	Name                                          string                          `json:"name,omitempty"`         // .{1,128}
 	NetworkGroup                                  string                          `json:"networkgroup,omitempty"` // LAN[2-8]?
 	NetworkIsolationEnabled                       bool                            `json:"network_isolation_enabled"`
+	OpenVPNCompressionDisabled                    bool                            `json:"openvpn_compression_disabled"`
 	OpenVPNConfiguration                          string                          `json:"openvpn_configuration,omitempty"`
 	OpenVPNConfigurationFilename                  string                          `json:"openvpn_configuration_filename,omitempty"`
 	OpenVPNEncryptionCipher                       string                          `json:"openvpn_encryption_cipher,omitempty"` // AES_256_CBC|BF_CBC
@@ -182,6 +187,7 @@ type Network struct {
 	RoutedLagIDX                                  int                             `json:"routed_lag_idx,omitempty"`  // ([0-9]|[1-9][0-9])
 	RoutedPortIDX                                 int                             `json:"routed_port_idx,omitempty"` // ([0-9]|[1-9][0-9])
 	SdwanRemoteSiteID                             string                          `json:"sdwan_remote_site_id"`
+	SdwanUnderlay                                 bool                            `json:"sdwan_underlay"`
 	SettingPreference                             string                          `json:"setting_preference,omitempty"` // auto|manual
 	SingleNetworkLan                              string                          `json:"single_network_lan,omitempty"`
 	UidPolicyEnabled                              bool                            `json:"uid_policy_enabled"`
@@ -196,6 +202,10 @@ type Network struct {
 	UidVPNSyncPublicIP                            bool                            `json:"uid_vpn_sync_public_ip"`
 	UidVPNType                                    string                          `json:"uid_vpn_type,omitempty"` // openvpn|wireguard
 	UidWorkspaceUrl                               string                          `json:"uid_workspace_url,omitempty"`
+	UplinkBand                                    string                          `json:"uplink_band,omitempty"`     // ng|na|6e
+	UplinkIDentity                                string                          `json:"uplink_identity,omitempty"` // ^.{0,128}$
+	UplinkSSID                                    string                          `json:"uplink_ssid"`               // ^.{0,32}$
+	UplinkSecurity                                string                          `json:"uplink_security,omitempty"` // Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise
 	UpnpLanEnabled                                bool                            `json:"upnp_lan_enabled"`
 	UserGroupID                                   string                          `json:"usergroup_id"`
 	VLAN                                          int                             `json:"vlan,omitempty"` // [2-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|400[0-9]|401[0-8]|^$
@@ -238,6 +248,7 @@ type Network struct {
 	WANNetmask                                    string                          `json:"wan_netmask,omitempty"`             // ^((128|192|224|240|248|252|254)\.0\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0)|255\.(0|128|192|224|240|248|252|254)))))$
 	WANNetworkGroup                               string                          `json:"wan_networkgroup,omitempty"`        // WAN[2-9]?|WAN_LTE_FAILOVER
 	WANPppoePasswordEnabled                       bool                            `json:"wan_pppoe_password_enabled"`
+	WANPppoeRfc4638Enabled                        bool                            `json:"wan_pppoe_rfc4638_enabled"`
 	WANPppoeUsernameEnabled                       bool                            `json:"wan_pppoe_username_enabled"`
 	WANPrefixlen                                  int                             `json:"wan_prefixlen,omitempty"` // ^([1-9]|[1-8][0-9]|9[0-9]|1[01][0-9]|12[0-8])$|^$
 	WANProviderCapabilities                       NetworkWANProviderCapabilities  `json:"wan_provider_capabilities,omitempty"`
@@ -274,7 +285,8 @@ type Network struct {
 	XServerKey                                    string                          `json:"x_server_key,omitempty"`
 	XSharedClientCrt                              string                          `json:"x_shared_client_crt,omitempty"`
 	XSharedClientKey                              string                          `json:"x_shared_client_key,omitempty"`
-	XWANPassword                                  string                          `json:"x_wan_password"` // [^"' ]+|^$
+	XUplinkPassword                               string                          `json:"x_uplink_password,omitempty"` // ^.{0,256}$
+	XWANPassword                                  string                          `json:"x_wan_password"`              // [^"' ]+|^$
 	XWireguardPrivateKey                          string                          `json:"x_wireguard_private_key,omitempty"`
 }
 

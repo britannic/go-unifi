@@ -29,14 +29,16 @@ type SettingGlobalSwitch struct {
 
 	AclDeviceIsolation             []string                            `json:"acl_device_isolation,omitempty"`
 	AclL3Isolation                 []SettingGlobalSwitchAclL3Isolation `json:"acl_l3_isolation,omitempty"`
+	AutoStpEdgeDetectionEnabled    bool                                `json:"auto_stp_edge_detection_enabled"`
 	DHCPSnoop                      bool                                `json:"dhcp_snoop"`
-	Dot1XFallbackNetworkID         string                              `json:"dot1x_fallback_networkconf_id"` // [\d\w]+|
+	Dot1XFallbackNetworkID         string                              `json:"dot1x_fallback_networkconf_id"` // [\d\w-]+|
 	Dot1XPortctrlEnabled           bool                                `json:"dot1x_portctrl_enabled"`
 	FloodKnownProtocols            bool                                `json:"flood_known_protocols"`
 	FlowctrlEnabled                bool                                `json:"flowctrl_enabled"`
 	ForwardUnknownMcastRouterPorts bool                                `json:"forward_unknown_mcast_router_ports"`
 	JumboframeEnabled              bool                                `json:"jumboframe_enabled"`
-	LinkDebounce                   int                                 `json:"link_debounce,omitempty"` // 0|[1-9]00|[1-4][0-9]00|5000
+	LinkDebounce                   int                                 `json:"link_debounce,omitempty"`          // 0|[1-9]00|[1-4][0-9]00|5000
+	PoeStagingDelayMsec            int                                 `json:"poe_staging_delay_msec,omitempty"` // 0|200|400|600|800|1000|1200|1400|1600|1800|2000
 	RADIUSProfileID                string                              `json:"radiusprofile_id"`
 	StpVersion                     string                              `json:"stp_version,omitempty"`       // stp|rstp|disabled
 	SwitchExclusions               []string                            `json:"switch_exclusions,omitempty"` // ^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$
@@ -45,7 +47,8 @@ type SettingGlobalSwitch struct {
 func (dst *SettingGlobalSwitch) UnmarshalJSON(b []byte) error {
 	type Alias SettingGlobalSwitch
 	aux := &struct {
-		LinkDebounce emptyStringInt `json:"link_debounce"`
+		LinkDebounce        emptyStringInt `json:"link_debounce"`
+		PoeStagingDelayMsec emptyStringInt `json:"poe_staging_delay_msec"`
 
 		*Alias
 	}{
@@ -57,6 +60,7 @@ func (dst *SettingGlobalSwitch) UnmarshalJSON(b []byte) error {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
 	}
 	dst.LinkDebounce = int(aux.LinkDebounce)
+	dst.PoeStagingDelayMsec = int(aux.PoeStagingDelayMsec)
 
 	return nil
 }

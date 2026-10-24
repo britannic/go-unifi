@@ -27,8 +27,10 @@ type SettingAutoSpeedtest struct {
 
 	Key string `json:"key"`
 
-	CronExpr string `json:"cron_expr,omitempty"`
-	Enabled  bool   `json:"enabled"`
+	CronExpr      string   `json:"cron_expr,omitempty"`
+	Enabled       bool     `json:"enabled"`
+	SpeedTestMode string   `json:"speed_test_mode,omitempty"` // ALL|CUSTOM
+	WANList       []string `json:"wan_list,omitempty"`        // WAN[2-9]?
 }
 
 func (dst *SettingAutoSpeedtest) UnmarshalJSON(b []byte) error {

@@ -27,121 +27,125 @@ type Device struct {
 
 	MAC string `json:"mac,omitempty"`
 
-	Adopted                             bool                              `json:"adopted"`
-	AfcEnabled                          bool                              `json:"afc_enabled,omitempty"`
-	AtfEnabled                          bool                              `json:"atf_enabled,omitempty"`
-	AudioInfo                           DeviceAudioInfo                   `json:"audio_info,omitempty"`
-	BandsteeringMode                    string                            `json:"bandsteering_mode,omitempty"` // off|equal|prefer_5g
-	BaresipAuthUser                     string                            `json:"baresip_auth_user,omitempty"` // ^\+?[a-zA-Z0-9_.\-!~*'()]*
-	BaresipEnabled                      bool                              `json:"baresip_enabled,omitempty"`
-	BaresipExtension                    string                            `json:"baresip_extension,omitempty"` // ^\+?[a-zA-Z0-9_.\-!~*'()]*
-	BeepEnabled                         bool                              `json:"beep_enabled,omitempty"`
-	ConfigNetwork                       DeviceConfigNetwork               `json:"config_network,omitempty"`
-	DPIEnabled                          bool                              `json:"dpi_enabled,omitempty"`
-	Disabled                            bool                              `json:"disabled,omitempty"`
-	Dot1XFallbackNetworkID              string                            `json:"dot1x_fallback_networkconf_id,omitempty"` // [\d\w]+|
-	Dot1XPortctrlEnabled                bool                              `json:"dot1x_portctrl_enabled,omitempty"`
-	EavBridgeRole                       string                            `json:"eav_bridge_role,omitempty"` // host|client
-	EtherLighting                       DeviceEtherLighting               `json:"ether_lighting,omitempty"`
-	EthernetOverrides                   []DeviceEthernetOverrides         `json:"ethernet_overrides,omitempty"`
-	FanModeOverride                     string                            `json:"fan_mode_override,omitempty"` // default|quiet
-	FlowctrlEnabled                     bool                              `json:"flowctrl_enabled,omitempty"`
-	GatewayVrrpMode                     string                            `json:"gateway_vrrp_mode,omitempty"`     // primary|secondary
-	GatewayVrrpPriority                 int                               `json:"gateway_vrrp_priority,omitempty"` // [1-9][0-9]|[1-9][0-9][0-9]
-	GreenApEnabled                      bool                              `json:"green_ap_enabled,omitempty"`
-	HardwareOffload                     bool                              `json:"hardware_offload,omitempty"`
-	HdmiPorts                           DeviceHdmiPorts                   `json:"hdmi_ports,omitempty"`
-	Hostname                            string                            `json:"hostname,omitempty"` // .{1,128}
-	JumboframeEnabled                   bool                              `json:"jumboframe_enabled,omitempty"`
-	LcmBrightness                       int                               `json:"lcm_brightness,omitempty"` // [1-9]|[1-9][0-9]|100
-	LcmBrightnessOverride               bool                              `json:"lcm_brightness_override,omitempty"`
-	LcmIDleTimeout                      int                               `json:"lcm_idle_timeout,omitempty"` // [1-9][0-9]|[1-9][0-9][0-9]|[1-2][0-9][0-9][0-9]|3[0-5][0-9][0-9]|3600
-	LcmIDleTimeoutOverride              bool                              `json:"lcm_idle_timeout_override,omitempty"`
-	LcmNightModeBegins                  string                            `json:"lcm_night_mode_begins,omitempty"`    // (^$)|(^(0[0-9])|(1[0-9])|(2[0-3])):([0-5][0-9]$)
-	LcmNightModeEnds                    string                            `json:"lcm_night_mode_ends,omitempty"`      // (^$)|(^(0[0-9])|(1[0-9])|(2[0-3])):([0-5][0-9]$)
-	LcmOrientationOverride              int                               `json:"lcm_orientation_override,omitempty"` // 0|90|180|270
-	LcmSettingsRestrictedAccess         bool                              `json:"lcm_settings_restricted_access,omitempty"`
-	LcmTrackerEnabled                   bool                              `json:"lcm_tracker_enabled,omitempty"`
-	LcmTrackerSeed                      string                            `json:"lcm_tracker_seed,omitempty"`              // .{0,50}
-	LedOverride                         string                            `json:"led_override,omitempty"`                  // default|on|off
-	LedOverrideColor                    string                            `json:"led_override_color,omitempty"`            // ^#(?:[0-9a-fA-F]{3}){1,2}$
-	LedOverrideColorBrightness          int                               `json:"led_override_color_brightness,omitempty"` // ^[0-9][0-9]?$|^100$
-	Locked                              bool                              `json:"locked,omitempty"`
-	LoopbackOverride                    bool                              `json:"loopback_override,omitempty"`
-	LowpfmodeOverride                   bool                              `json:"lowpfmode_override,omitempty"`
-	LteApn                              string                            `json:"lte_apn,omitempty"`       // .{1,128}
-	LteAuthType                         string                            `json:"lte_auth_type,omitempty"` // PAP|CHAP|PAP-CHAP|NONE
-	LteDataLimitEnabled                 bool                              `json:"lte_data_limit_enabled,omitempty"`
-	LteDataWarningEnabled               bool                              `json:"lte_data_warning_enabled,omitempty"`
-	LteExtAnt                           bool                              `json:"lte_ext_ant,omitempty"`
-	LteHardLimit                        int                               `json:"lte_hard_limit,omitempty"`
-	LtePassword                         string                            `json:"lte_password,omitempty"`
-	LtePoe                              bool                              `json:"lte_poe,omitempty"`
-	LteRoamingAllowed                   bool                              `json:"lte_roaming_allowed,omitempty"`
-	LteSimPin                           int                               `json:"lte_sim_pin,omitempty"`
-	LteSoftLimit                        int                               `json:"lte_soft_limit,omitempty"`
-	LteUsername                         string                            `json:"lte_username,omitempty"`
-	MbbOverrides                        DeviceMbbOverrides                `json:"mbb_overrides,omitempty"`
-	MeshMloEnabled                      bool                              `json:"mesh_mlo_enabled,omitempty"`
-	MeshStaVapEnabled                   bool                              `json:"mesh_sta_vap_enabled,omitempty"`
-	MgmtNetworkID                       string                            `json:"mgmt_network_id,omitempty"` // [\d\w]+
-	Model                               string                            `json:"model,omitempty"`
-	Name                                string                            `json:"name,omitempty"` // .{0,128}
-	NutServer                           DeviceNutServer                   `json:"nut_server,omitempty"`
-	OobPortConfig                       DeviceOobPortConfig               `json:"oob_port_config,omitempty"`
-	OutdoorModeOverride                 string                            `json:"outdoor_mode_override,omitempty"` // default|on|off
-	OutletEnabled                       bool                              `json:"outlet_enabled,omitempty"`
-	OutletOverrides                     []DeviceOutletOverrides           `json:"outlet_overrides,omitempty"`
-	OutletPowerCycleEnabled             bool                              `json:"outlet_power_cycle_enabled,omitempty"`
-	OutletPowerCycleOnAcRecoveryEnabled bool                              `json:"outlet_power_cycle_on_ac_recovery_enabled,omitempty"`
-	OutletPowerCycleOnAcRecoverySeconds int                               `json:"outlet_power_cycle_on_ac_recovery_seconds,omitempty"` // [6-9][0-9]|[1-5][0-9]{2}|600
-	PeerToPeerMode                      string                            `json:"peer_to_peer_mode,omitempty"`                         // ap|sta
-	PoeMode                             string                            `json:"poe_mode,omitempty"`                                  // auto|pasv24|passthrough|off
-	PortOverrides                       []DevicePortOverrides             `json:"port_overrides"`
-	PowerSourceCtrl                     string                            `json:"power_source_ctrl,omitempty"`        // auto|8023af|8023at|8023bt-type3|8023bt-type4|pasv24|poe-injector|ac|adapter|dc|rps
-	PowerSourceCtrlBudget               int                               `json:"power_source_ctrl_budget,omitempty"` // [0-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9][0-9]
-	PowerSourceCtrlEnabled              bool                              `json:"power_source_ctrl_enabled,omitempty"`
-	PrecisionTimeProtocolConfig         DevicePrecisionTimeProtocolConfig `json:"precision_time_protocol_config,omitempty"`
-	PtmpApMAC                           string                            `json:"ptmp_ap_mac,omitempty"` // ^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$
-	PtpApMAC                            string                            `json:"ptp_ap_mac,omitempty"`  // ^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$
-	RADIUSProfileID                     string                            `json:"radiusprofile_id,omitempty"`
-	RadioTable                          []DeviceRadioTable                `json:"radio_table,omitempty"`
-	ResetbtnEnabled                     string                            `json:"resetbtn_enabled,omitempty"` // on|off
-	RpsOverride                         DeviceRpsOverride                 `json:"rps_override,omitempty"`
-	SmaPortConfig                       DeviceSmaPortConfig               `json:"sma_port_config,omitempty"`
-	SnmpContact                         string                            `json:"snmp_contact,omitempty"`  // .{0,255}
-	SnmpLocation                        string                            `json:"snmp_location,omitempty"` // .{0,255}
-	State                               DeviceState                       `json:"state"`
-	StationMode                         string                            `json:"station_mode,omitempty"` // ptp|ptmp|wifi
-	StpPriority                         string                            `json:"stp_priority,omitempty"` // 0|4096|8192|12288|16384|20480|24576|28672|32768|36864|40960|45056|49152|53248|57344|61440
-	StpVersion                          string                            `json:"stp_version,omitempty"`  // stp|rstp|disabled
-	SwitchVLANEnabled                   bool                              `json:"switch_vlan_enabled,omitempty"`
-	Type                                string                            `json:"type,omitempty"`
-	UbbPairName                         string                            `json:"ubb_pair_name,omitempty"`                  // .{1,128}
-	UpsShutdownRemainingMinutes         int                               `json:"ups_shutdown_remaining_minutes,omitempty"` // [1-9]|1[0-5]
-	VideoInfo                           DeviceVideoInfo                   `json:"video_info,omitempty"`
-	Volume                              int                               `json:"volume,omitempty"`             // [0-9]|[1-9][0-9]|100
-	XBaresipPassword                    string                            `json:"x_baresip_password,omitempty"` // ^[a-zA-Z0-9_.\-!~*'()]*
+	Adopted                               bool                              `json:"adopted"`
+	AfcEnabled                            bool                              `json:"afc_enabled,omitempty"`
+	AtfEnabled                            bool                              `json:"atf_enabled,omitempty"`
+	AudioInfo                             DeviceAudioInfo                   `json:"audio_info,omitempty"`
+	BandsteeringMode                      string                            `json:"bandsteering_mode,omitempty"` // off|equal|prefer_5g
+	BaresipAuthUser                       string                            `json:"baresip_auth_user,omitempty"` // ^\+?[a-zA-Z0-9_.\-!~*'()]*
+	BaresipEnabled                        bool                              `json:"baresip_enabled,omitempty"`
+	BaresipExtension                      string                            `json:"baresip_extension,omitempty"` // ^\+?[a-zA-Z0-9_.\-!~*'()]*
+	BeepEnabled                           bool                              `json:"beep_enabled,omitempty"`
+	ConfigNetwork                         DeviceConfigNetwork               `json:"config_network,omitempty"`
+	DPIEnabled                            bool                              `json:"dpi_enabled,omitempty"`
+	Disabled                              bool                              `json:"disabled,omitempty"`
+	Dot1XFallbackNetworkID                string                            `json:"dot1x_fallback_networkconf_id,omitempty"` // [\d\w-]+|
+	Dot1XPortctrlEnabled                  bool                              `json:"dot1x_portctrl_enabled,omitempty"`
+	EavBridgeRole                         string                            `json:"eav_bridge_role,omitempty"` // host|client
+	EtherLighting                         DeviceEtherLighting               `json:"ether_lighting,omitempty"`
+	EthernetOverrides                     []DeviceEthernetOverrides         `json:"ethernet_overrides,omitempty"`
+	FanModeOverride                       string                            `json:"fan_mode_override,omitempty"` // default|quiet
+	FlowctrlEnabled                       bool                              `json:"flowctrl_enabled,omitempty"`
+	GatewayVrrpMode                       string                            `json:"gateway_vrrp_mode,omitempty"`     // primary|secondary
+	GatewayVrrpPriority                   int                               `json:"gateway_vrrp_priority,omitempty"` // [1-9][0-9]|[1-9][0-9][0-9]
+	GreenApEnabled                        bool                              `json:"green_ap_enabled,omitempty"`
+	HardwareOffload                       bool                              `json:"hardware_offload,omitempty"`
+	HdmiPorts                             DeviceHdmiPorts                   `json:"hdmi_ports,omitempty"`
+	Hostname                              string                            `json:"hostname,omitempty"` // .{1,128}
+	JumboframeEnabled                     bool                              `json:"jumboframe_enabled,omitempty"`
+	LcmBrightness                         int                               `json:"lcm_brightness,omitempty"` // [1-9]|[1-9][0-9]|100
+	LcmBrightnessOverride                 bool                              `json:"lcm_brightness_override,omitempty"`
+	LcmIDleTimeout                        int                               `json:"lcm_idle_timeout,omitempty"` // [1-9][0-9]|[1-9][0-9][0-9]|[1-2][0-9][0-9][0-9]|3[0-5][0-9][0-9]|3600
+	LcmIDleTimeoutOverride                bool                              `json:"lcm_idle_timeout_override,omitempty"`
+	LcmNightModeBegins                    string                            `json:"lcm_night_mode_begins,omitempty"`    // (^$)|(^(0[0-9])|(1[0-9])|(2[0-3])):([0-5][0-9]$)
+	LcmNightModeEnds                      string                            `json:"lcm_night_mode_ends,omitempty"`      // (^$)|(^(0[0-9])|(1[0-9])|(2[0-3])):([0-5][0-9]$)
+	LcmOrientationOverride                int                               `json:"lcm_orientation_override,omitempty"` // 0|90|180|270
+	LcmSettingsRestrictedAccess           bool                              `json:"lcm_settings_restricted_access,omitempty"`
+	LcmStatus                             bool                              `json:"lcm_status,omitempty"`
+	LcmTrackerEnabled                     bool                              `json:"lcm_tracker_enabled,omitempty"`
+	LcmTrackerSeed                        string                            `json:"lcm_tracker_seed,omitempty"`              // .{0,50}
+	LedOverride                           string                            `json:"led_override,omitempty"`                  // default|on|off
+	LedOverrideColor                      string                            `json:"led_override_color,omitempty"`            // ^#(?:[0-9a-fA-F]{3}){1,2}$
+	LedOverrideColorBrightness            int                               `json:"led_override_color_brightness,omitempty"` // ^[0-9][0-9]?$|^100$
+	Locked                                bool                              `json:"locked,omitempty"`
+	LoopbackOverride                      bool                              `json:"loopback_override,omitempty"`
+	LowpfmodeOverride                     bool                              `json:"lowpfmode_override,omitempty"`
+	LteApn                                string                            `json:"lte_apn,omitempty"`       // .{1,128}
+	LteAuthType                           string                            `json:"lte_auth_type,omitempty"` // PAP|CHAP|PAP-CHAP|NONE
+	LteDataLimitEnabled                   bool                              `json:"lte_data_limit_enabled,omitempty"`
+	LteDataWarningEnabled                 bool                              `json:"lte_data_warning_enabled,omitempty"`
+	LteExtAnt                             bool                              `json:"lte_ext_ant,omitempty"`
+	LteHardLimit                          int                               `json:"lte_hard_limit,omitempty"`
+	LtePassword                           string                            `json:"lte_password,omitempty"`
+	LtePoe                                bool                              `json:"lte_poe,omitempty"`
+	LteRoamingAllowed                     bool                              `json:"lte_roaming_allowed,omitempty"`
+	LteSimPin                             int                               `json:"lte_sim_pin,omitempty"`
+	LteSoftLimit                          int                               `json:"lte_soft_limit,omitempty"`
+	LteUsername                           string                            `json:"lte_username,omitempty"`
+	MbbOverrides                          DeviceMbbOverrides                `json:"mbb_overrides,omitempty"`
+	MeshMloEnabled                        bool                              `json:"mesh_mlo_enabled,omitempty"`
+	MeshStaVapEnabled                     bool                              `json:"mesh_sta_vap_enabled,omitempty"`
+	MgmtNetworkID                         string                            `json:"mgmt_network_id,omitempty"` // [\d\w-]+
+	Model                                 string                            `json:"model,omitempty"`
+	Name                                  string                            `json:"name,omitempty"` // .{0,128}
+	NutServer                             DeviceNutServer                   `json:"nut_server,omitempty"`
+	OobPortConfig                         []DeviceOobPortConfig             `json:"oob_port_config,omitempty"`
+	OutdoorModeOverride                   string                            `json:"outdoor_mode_override,omitempty"` // default|on|off
+	OutletEnabled                         bool                              `json:"outlet_enabled,omitempty"`
+	OutletOverrides                       []DeviceOutletOverrides           `json:"outlet_overrides,omitempty"`
+	OutletPowerCycleEnabled               bool                              `json:"outlet_power_cycle_enabled,omitempty"`
+	OutletPowerCycleOnAcRecoveryEnabled   bool                              `json:"outlet_power_cycle_on_ac_recovery_enabled,omitempty"`
+	OutletPowerCycleOnAcRecoverySeconds   int                               `json:"outlet_power_cycle_on_ac_recovery_seconds,omitempty"`   // [6-9][0-9]|[1-5][0-9]{2}|600
+	OutletPowerCycleOnInternetLossSeconds int                               `json:"outlet_power_cycle_on_internet_loss_seconds,omitempty"` // [5-9]|[1-9][0-9]|[1-8][0-9]{2}|900
+	PeerToPeerMode                        string                            `json:"peer_to_peer_mode,omitempty"`                           // ap|sta
+	PoeMode                               string                            `json:"poe_mode,omitempty"`                                    // auto|pasv24|passthrough|off
+	PortOverrides                         []DevicePortOverrides             `json:"port_overrides"`
+	PowerSourceCtrl                       string                            `json:"power_source_ctrl,omitempty"`        // auto|8023af|8023at|8023bt-type3|8023bt-type4|pasv24|poe-injector|ac|adapter|dc|rps
+	PowerSourceCtrlBudget                 int                               `json:"power_source_ctrl_budget,omitempty"` // [0-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9]|[1-9][0-9][0-9][0-9][0-9][0-9]
+	PowerSourceCtrlEnabled                bool                              `json:"power_source_ctrl_enabled,omitempty"`
+	PrecisionTimeProtocolConfig           DevicePrecisionTimeProtocolConfig `json:"precision_time_protocol_config,omitempty"`
+	PtmpApMAC                             string                            `json:"ptmp_ap_mac,omitempty"` // ^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$
+	PtpApMAC                              string                            `json:"ptp_ap_mac,omitempty"`  // ^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$
+	RADIUSProfileID                       string                            `json:"radiusprofile_id,omitempty"`
+	RadioTable                            []DeviceRadioTable                `json:"radio_table,omitempty"`
+	ResetbtnEnabled                       string                            `json:"resetbtn_enabled,omitempty"` // on|off
+	RpsOverride                           DeviceRpsOverride                 `json:"rps_override,omitempty"`
+	SmaPortConfig                         DeviceSmaPortConfig               `json:"sma_port_config,omitempty"`
+	SnmpContact                           string                            `json:"snmp_contact,omitempty"`  // .{0,255}
+	SnmpLocation                          string                            `json:"snmp_location,omitempty"` // .{0,255}
+	State                                 DeviceState                       `json:"state"`
+	StationMode                           string                            `json:"station_mode,omitempty"` // ptp|ptmp|wifi
+	StpPriority                           string                            `json:"stp_priority,omitempty"` // 0|4096|8192|12288|16384|20480|24576|28672|32768|36864|40960|45056|49152|53248|57344|61440
+	StpVersion                            string                            `json:"stp_version,omitempty"`  // stp|rstp|disabled
+	SwitchVLANEnabled                     bool                              `json:"switch_vlan_enabled,omitempty"`
+	Type                                  string                            `json:"type,omitempty"`
+	UbbPairName                           string                            `json:"ubb_pair_name,omitempty"`                  // .{1,128}
+	UpsShutdownRemainingMinutes           int                               `json:"ups_shutdown_remaining_minutes,omitempty"` // [1-9]|1[0-5]
+	VbmsOverride                          DeviceVbmsOverride                `json:"vbms_override,omitempty"`
+	VideoInfo                             DeviceVideoInfo                   `json:"video_info,omitempty"`
+	Volume                                int                               `json:"volume,omitempty"`             // [0-9]|[1-9][0-9]|100
+	XBaresipPassword                      string                            `json:"x_baresip_password,omitempty"` // ^[a-zA-Z0-9_.\-!~*'()]*
 }
 
 func (dst *Device) UnmarshalJSON(b []byte) error {
 	type Alias Device
 	aux := &struct {
-		GatewayVrrpPriority                 emptyStringInt   `json:"gateway_vrrp_priority"`
-		LcmBrightness                       emptyStringInt   `json:"lcm_brightness"`
-		LcmIDleTimeout                      emptyStringInt   `json:"lcm_idle_timeout"`
-		LcmOrientationOverride              emptyStringInt   `json:"lcm_orientation_override"`
-		LedOverrideColorBrightness          emptyStringInt   `json:"led_override_color_brightness"`
-		LteExtAnt                           booleanishString `json:"lte_ext_ant"`
-		LteHardLimit                        emptyStringInt   `json:"lte_hard_limit"`
-		LtePoe                              booleanishString `json:"lte_poe"`
-		LteSimPin                           emptyStringInt   `json:"lte_sim_pin"`
-		LteSoftLimit                        emptyStringInt   `json:"lte_soft_limit"`
-		OutletPowerCycleOnAcRecoverySeconds emptyStringInt   `json:"outlet_power_cycle_on_ac_recovery_seconds"`
-		PowerSourceCtrlBudget               emptyStringInt   `json:"power_source_ctrl_budget"`
-		StpPriority                         numberOrString   `json:"stp_priority"`
-		UpsShutdownRemainingMinutes         emptyStringInt   `json:"ups_shutdown_remaining_minutes"`
-		Volume                              emptyStringInt   `json:"volume"`
+		GatewayVrrpPriority                   emptyStringInt   `json:"gateway_vrrp_priority"`
+		LcmBrightness                         emptyStringInt   `json:"lcm_brightness"`
+		LcmIDleTimeout                        emptyStringInt   `json:"lcm_idle_timeout"`
+		LcmOrientationOverride                emptyStringInt   `json:"lcm_orientation_override"`
+		LedOverrideColorBrightness            emptyStringInt   `json:"led_override_color_brightness"`
+		LteExtAnt                             booleanishString `json:"lte_ext_ant"`
+		LteHardLimit                          emptyStringInt   `json:"lte_hard_limit"`
+		LtePoe                                booleanishString `json:"lte_poe"`
+		LteSimPin                             emptyStringInt   `json:"lte_sim_pin"`
+		LteSoftLimit                          emptyStringInt   `json:"lte_soft_limit"`
+		OutletPowerCycleOnAcRecoverySeconds   emptyStringInt   `json:"outlet_power_cycle_on_ac_recovery_seconds"`
+		OutletPowerCycleOnInternetLossSeconds emptyStringInt   `json:"outlet_power_cycle_on_internet_loss_seconds"`
+		PowerSourceCtrlBudget                 emptyStringInt   `json:"power_source_ctrl_budget"`
+		StpPriority                           numberOrString   `json:"stp_priority"`
+		UpsShutdownRemainingMinutes           emptyStringInt   `json:"ups_shutdown_remaining_minutes"`
+		Volume                                emptyStringInt   `json:"volume"`
 
 		*Alias
 	}{
@@ -163,6 +167,7 @@ func (dst *Device) UnmarshalJSON(b []byte) error {
 	dst.LteSimPin = int(aux.LteSimPin)
 	dst.LteSoftLimit = int(aux.LteSoftLimit)
 	dst.OutletPowerCycleOnAcRecoverySeconds = int(aux.OutletPowerCycleOnAcRecoverySeconds)
+	dst.OutletPowerCycleOnInternetLossSeconds = int(aux.OutletPowerCycleOnInternetLossSeconds)
 	dst.PowerSourceCtrlBudget = int(aux.PowerSourceCtrlBudget)
 	dst.StpPriority = string(aux.StpPriority)
 	dst.UpsShutdownRemainingMinutes = int(aux.UpsShutdownRemainingMinutes)
@@ -429,11 +434,14 @@ type DeviceOobPortConfig struct {
 	Enabled bool       `json:"enabled,omitempty"`
 	IPV6    DeviceIPV6 `json:"ipv6,omitempty"`
 	IPv4    DeviceIPv4 `json:"ipv4,omitempty"`
+	UnitID  int        `json:"unit_id,omitempty"` // [1-8]
 }
 
 func (dst *DeviceOobPortConfig) UnmarshalJSON(b []byte) error {
 	type Alias DeviceOobPortConfig
 	aux := &struct {
+		UnitID emptyStringInt `json:"unit_id"`
+
 		*Alias
 	}{
 		Alias: (*Alias)(dst),
@@ -443,6 +451,7 @@ func (dst *DeviceOobPortConfig) UnmarshalJSON(b []byte) error {
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
 	}
+	dst.UnitID = int(aux.UnitID)
 
 	return nil
 }
@@ -487,6 +496,7 @@ type DevicePortOverrides struct {
 	Forward                      string           `json:"forward,omitempty"` // all|native|customize|disabled
 	FullDuplex                   bool             `json:"full_duplex,omitempty"`
 	Isolation                    bool             `json:"isolation,omitempty"`
+	LdStatus                     bool             `json:"ld_status,omitempty"`
 	LinkDebounce                 int              `json:"link_debounce,omitempty"` // 0|[1-9]00|[1-4][0-9]00|5000
 	LinkDebounceAuto             bool             `json:"link_debounce_auto,omitempty"`
 	LldpmedEnabled               bool             `json:"lldpmed_enabled,omitempty"`
@@ -500,7 +510,7 @@ type DevicePortOverrides struct {
 	PoeMode                      string           `json:"poe_mode,omitempty"` // auto|pasv24|passthrough|off
 	PortIDX                      int              `json:"port_idx,omitempty"` // [1-9]|[1-4][0-9]|5[0-6]
 	PortKeepaliveEnabled         bool             `json:"port_keepalive_enabled,omitempty"`
-	PortProfileID                string           `json:"portconf_id,omitempty"` // [\d\w]+
+	PortProfileID                string           `json:"portconf_id,omitempty"` // [\d\w-]+
 	PortSecurityEnabled          bool             `json:"port_security_enabled,omitempty"`
 	PortSecurityMACAddress       []string         `json:"port_security_mac_address,omitempty"` // ^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$
 	PrecisionTimeProtocolEnabled bool             `json:"precision_time_protocol_enabled,omitempty"`
@@ -510,6 +520,8 @@ type DevicePortOverrides struct {
 	PriorityQueue4Level          int              `json:"priority_queue4_level,omitempty"` // [0-9]|[1-9][0-9]|100
 	QOSProfile                   DeviceQOSProfile `json:"qos_profile,omitempty"`
 	RoutedNetworkID              string           `json:"routed_networkconf_id,omitempty"`
+	SdWANUnderlayPort            bool             `json:"sd_wan_underlay_port,omitempty"`
+	SdWANUnderlayPortNetworkID   string           `json:"sd_wan_underlay_port_networkconf_id,omitempty"`
 	SettingPreference            string           `json:"setting_preference,omitempty"` // auto|manual
 	Speed                        int              `json:"speed,omitempty"`              // 10|100|1000|2500|5000|10000|20000|25000|40000|50000|100000
 	StablePortEnabled            bool             `json:"stable_port_enabled,omitempty"`
@@ -528,6 +540,8 @@ type DevicePortOverrides struct {
 	StpPortMode                  bool             `json:"stp_port_mode,omitempty"`
 	StpUplink                    bool             `json:"stp_uplink,omitempty"`
 	TaggedVLANMgmt               string           `json:"tagged_vlan_mgmt,omitempty"` // auto|block_all|custom
+	TrustedPortMAC               string           `json:"trusted_port_mac,omitempty"` // (^$|^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$)
+	UnitID                       int              `json:"unit_id,omitempty"`          // [1-8]
 	VoiceNetworkID               string           `json:"voice_networkconf_id,omitempty"`
 }
 
@@ -551,6 +565,7 @@ func (dst *DevicePortOverrides) UnmarshalJSON(b []byte) error {
 		StormctrlMcastRate         emptyStringInt   `json:"stormctrl_mcast_rate"`
 		StormctrlUcastLevel        emptyStringInt   `json:"stormctrl_ucast_level"`
 		StormctrlUcastRate         emptyStringInt   `json:"stormctrl_ucast_rate"`
+		UnitID                     emptyStringInt   `json:"unit_id"`
 
 		*Alias
 	}{
@@ -581,6 +596,7 @@ func (dst *DevicePortOverrides) UnmarshalJSON(b []byte) error {
 	dst.StormctrlMcastRate = int(aux.StormctrlMcastRate)
 	dst.StormctrlUcastLevel = int(aux.StormctrlUcastLevel)
 	dst.StormctrlUcastRate = int(aux.StormctrlUcastRate)
+	dst.UnitID = int(aux.UnitID)
 
 	return nil
 }
@@ -919,6 +935,30 @@ func (dst *DeviceSmaPortConfig) UnmarshalJSON(b []byte) error {
 	if err != nil {
 		return fmt.Errorf("unable to unmarshal alias: %w", err)
 	}
+
+	return nil
+}
+
+type DeviceVbmsOverride struct {
+	EpoEnabled    bool `json:"epo_enabled,omitempty"`
+	InputThdLevel int  `json:"input_thd_level,omitempty"` // [0-2]
+}
+
+func (dst *DeviceVbmsOverride) UnmarshalJSON(b []byte) error {
+	type Alias DeviceVbmsOverride
+	aux := &struct {
+		InputThdLevel emptyStringInt `json:"input_thd_level"`
+
+		*Alias
+	}{
+		Alias: (*Alias)(dst),
+	}
+
+	err := json.Unmarshal(b, &aux)
+	if err != nil {
+		return fmt.Errorf("unable to unmarshal alias: %w", err)
+	}
+	dst.InputThdLevel = int(aux.InputThdLevel)
 
 	return nil
 }
